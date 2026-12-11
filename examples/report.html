@@ -1,0 +1,449 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Voltage Modular Preset Audit — synthetic example</title><style>
+/* Voltage Modular Auditor UI polish */
+:root {
+  color-scheme: light;
+  --vm-bg: #f5f7fb;
+  --vm-surface: #ffffff;
+  --vm-surface-2: #f8fafc;
+  --vm-text: #172033;
+  --vm-muted: #64748b;
+  --vm-border: #d8e0ea;
+  --vm-border-strong: #c2ccd9;
+  --vm-accent: #6b46c1;
+  --vm-accent-soft: #eee9fb;
+  --vm-accent-text: #4c2a92;
+  --vm-code-bg: #eef2f7;
+  --vm-row-hover: #f7f4ff;
+  --vm-ok: #177245;
+  --vm-bad: #b42318;
+  --vm-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 24px rgba(15, 23, 42, .04);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --vm-bg: #0e1117;
+  --vm-surface: #151a23;
+  --vm-surface-2: #1b2230;
+  --vm-text: #e7edf7;
+  --vm-muted: #9ca9bc;
+  --vm-border: #2a3444;
+  --vm-border-strong: #3a4659;
+  --vm-accent: #b69cff;
+  --vm-accent-soft: #29213e;
+  --vm-accent-text: #d7c9ff;
+  --vm-code-bg: #202838;
+  --vm-row-hover: #1d2635;
+  --vm-ok: #62d49a;
+  --vm-bad: #ff8f87;
+  --vm-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 10px 28px rgba(0, 0, 0, .16);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    color-scheme: dark;
+    --vm-bg: #0e1117;
+    --vm-surface: #151a23;
+    --vm-surface-2: #1b2230;
+    --vm-text: #e7edf7;
+    --vm-muted: #9ca9bc;
+    --vm-border: #2a3444;
+    --vm-border-strong: #3a4659;
+    --vm-accent: #b69cff;
+    --vm-accent-soft: #29213e;
+    --vm-accent-text: #d7c9ff;
+    --vm-code-bg: #202838;
+    --vm-row-hover: #1d2635;
+    --vm-ok: #62d49a;
+    --vm-bad: #ff8f87;
+    --vm-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 10px 28px rgba(0, 0, 0, .16);
+  }
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--vm-bg) !important;
+  color: var(--vm-text) !important;
+  margin: 0 !important;
+  padding: 28px clamp(18px, 3vw, 46px) 64px !important;
+  line-height: 1.48 !important;
+}
+body.vm-audit-ui { max-width: 1800px; margin: 0 auto !important; }
+h1 { margin: 0 0 10px; letter-spacing: -.025em; font-size: clamp(1.7rem, 2.4vw, 2.35rem); }
+h2 { margin: 0; font-size: 1.18rem; letter-spacing: -.01em; }
+h3 { margin-top: 1.4rem; }
+a { color: var(--vm-accent); }
+small, .status-note { color: var(--vm-muted) !important; }
+.ok { color: var(--vm-ok) !important; }
+.bad { color: var(--vm-bad) !important; }
+code {
+  background: var(--vm-code-bg);
+  color: var(--vm-text);
+  border-radius: 5px;
+  padding: .08em .32em;
+  overflow-wrap: anywhere;
+}
+
+.vm-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+.vm-hero-main { min-width: 0; }
+.vm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.vm-theme-toggle, .vm-mini-button {
+  appearance: none;
+  border: 1px solid var(--vm-border-strong);
+  background: var(--vm-surface);
+  color: var(--vm-text);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: .88rem;
+  cursor: pointer;
+  box-shadow: 0 1px 1px rgba(0,0,0,.03);
+}
+.vm-theme-toggle:hover, .vm-mini-button:hover { border-color: var(--vm-accent); }
+.vm-theme-toggle:focus-visible, .vm-mini-button:focus-visible, .vm-section-nav a:focus-visible {
+  outline: 2px solid var(--vm-accent);
+  outline-offset: 2px;
+}
+.vm-theme-dot { display: inline-block; width: .72em; text-align: center; margin-right: 5px; }
+
+.vm-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 18px 0 22px;
+  padding: 10px;
+  background: var(--vm-surface);
+  border: 1px solid var(--vm-border);
+  border-radius: 12px;
+  box-shadow: var(--vm-shadow);
+}
+.vm-section-nav a {
+  color: var(--vm-muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: .86rem;
+  white-space: nowrap;
+}
+.vm-section-nav a:hover { color: var(--vm-accent-text); background: var(--vm-accent-soft); }
+
+.vm-panel {
+  background: var(--vm-surface);
+  border: 1px solid var(--vm-border);
+  border-radius: 14px;
+  padding: clamp(16px, 2vw, 24px);
+  margin: 0 0 18px;
+  box-shadow: var(--vm-shadow);
+  scroll-margin-top: 14px;
+}
+.vm-panel > h2:first-child {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--vm-border);
+}
+.vm-section-actions {
+  display: flex;
+  gap: 7px;
+  margin: -2px 0 12px;
+  flex-wrap: wrap;
+}
+.vm-count-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 7px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--vm-accent-soft);
+  color: var(--vm-accent-text);
+  font-size: .72rem;
+  font-weight: 650;
+}
+
+/* Keep the dependency table's layout and behavior, only theme its surfaces. */
+table { background: var(--vm-surface); }
+th, td { border-color: var(--vm-border) !important; }
+th {
+  background: var(--vm-surface-2) !important;
+  color: var(--vm-text);
+  z-index: 2;
+}
+th.sortable:hover { background: var(--vm-accent-soft) !important; }
+th.sortable::after { color: var(--vm-muted) !important; }
+th.sortable.sort-asc::after, th.sortable.sort-desc::after { color: var(--vm-accent-text) !important; }
+tbody tr:hover td { background: var(--vm-row-hover); }
+.vm-panel table { margin-top: 8px; }
+
+.vm-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+  align-items: start;
+}
+.vm-details-grid > details {
+  margin: 0 !important;
+  border: 1px solid var(--vm-border);
+  background: var(--vm-surface-2);
+  border-radius: 10px;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.vm-details-grid > details[open] { grid-column: auto; border-color: var(--vm-border-strong); }
+.vm-details-grid > details > summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  font-weight: 540;
+  overflow-wrap: anywhere;
+}
+.vm-details-grid > details > summary:hover { background: var(--vm-accent-soft); }
+.vm-details-grid > details > :not(summary) { margin-left: 12px; margin-right: 12px; }
+.vm-details-grid > details > ul { padding-left: 1.2rem; padding-bottom: 8px; }
+
+.vm-columns-list {
+  column-count: 2;
+  column-gap: 28px;
+}
+.vm-columns-list > li {
+  break-inside: avoid;
+  margin: 0 0 8px;
+  padding-right: 8px;
+}
+.vm-asset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 24px;
+  padding-left: 1.25rem;
+}
+.vm-asset-grid > li { min-width: 0; overflow-wrap: anywhere; }
+
+.vm-fold {
+  border: 1px solid var(--vm-border);
+  border-radius: 10px;
+  background: var(--vm-surface-2);
+  overflow: hidden;
+}
+.vm-fold > summary {
+  cursor: pointer;
+  padding: 11px 13px;
+  font-weight: 650;
+  color: var(--vm-accent-text);
+}
+.vm-fold > summary:hover { background: var(--vm-accent-soft); }
+.vm-fold[open] > summary { border-bottom: 1px solid var(--vm-border); }
+.vm-fold > ul { margin: 14px 16px 16px 30px; }
+
+@media (max-width: 900px) {
+  body { padding-inline: 14px !important; }
+  .vm-hero { display: block; }
+  .vm-toolbar { margin-top: 12px; }
+  .vm-details-grid, .vm-asset-grid { grid-template-columns: 1fr; }
+  .vm-columns-list { column-count: 1; }
+  .vm-panel { padding: 14px; }
+  .vm-section-nav { overflow-x: auto; flex-wrap: nowrap; }
+  table { font-size: .9rem; }
+}
+
+
+body {font:1rem/1.45 system-ui, "Segoe UI", sans-serif}
+table {border-collapse:collapse; width:100%}
+th,td {padding:7px 9px; text-align:left; border:1px solid var(--vm-border); overflow-wrap:anywhere}
+th button {font:inherit; color:inherit; background:transparent; padding:0; border:0; cursor:pointer; text-align:left}
+th button::after {content:' ↕'}
+th[aria-sort="ascending"] button::after {content:' ↑'}
+th[aria-sort="descending"] button::after {content:' ↓'}
+th button:focus-visible {outline:2px solid currentColor; outline-offset:3px}
+</style></head><body><h1>Voltage Modular Preset Audit — synthetic example</h1><p>4 presets · 0 cabinets · 1 complete · 2 with missing dependencies · 1 unverified.<br>Functionally complete, including cosmetic exceptions: 1 of 4.</p><p>Fictional filenames and module identities illustrate the report.</p><h2>Modules not installed locally (ownership unknown)</h2><p>Select a column heading to sort. Each count is the number of distinct files that use the module.</p><table data-sortable><thead><tr><th scope="col" data-type="text"><button type="button">Package ID</button></th><th scope="col" data-type="text"><button type="button">Module name hint</button></th><th scope="col" data-type="number"><button type="button">Presets affected</button></th></tr></thead><tbody><tr><td><code>com.example.pulsevoice.pulsevoice.module</code></td><td>Pulse Voice</td><td>2</td></tr><tr><td><code>com.example.glasschorus.glasschorus.module</code></td><td>Glass Chorus</td><td>1</td></tr></tbody></table><h2>Unverified presets</h2><p>Identity extraction was inconclusive.</p><ul><li>Unreadable Example.voltagepreset — unrecognized-format</li></ul><h2>Presets with locally missing modules</h2><details><summary>Pulse Study.voltagepreset — 2 missing</summary><ul><li>Pulse Voice · <code>com.example.pulsevoice.pulsevoice.module</code> · <code>com/example/pulsevoice/PulseVoice</code></li><li>Glass Chorus · <code>com.example.glasschorus.glasschorus.module</code> · <code>com/example/glasschorus/GlassChorus</code></li></ul></details><details><summary>Quiet Orbit.voltagepreset — 1 missing</summary><ul><li>Pulse Voice · <code>com.example.pulsevoice.pulsevoice.module</code> · <code>com/example/pulsevoice/PulseVoice</code></li></ul></details><h2>Complete presets</h2><ul><li>First Tone.voltagepreset</li></ul><script>
+const table = document.querySelector("table[data-sortable]");
+if (table) {
+  const headers = Array.from(table.tHead.rows[0].cells);
+  headers.forEach((head, index) => {
+    head.querySelector("button").addEventListener("click", () => {
+      const asc = head.getAttribute("aria-sort") !== "ascending";
+      headers.forEach(h => h.removeAttribute("aria-sort"));
+      head.setAttribute("aria-sort", asc ? "ascending" : "descending");
+      const body = table.tBodies[0];
+      const rows = Array.from(body.rows);
+      const value = row => (row.cells[index]?.textContent || "").trim();
+      rows.sort((a, b) => {
+        const first = value(a), second = value(b);
+        const order = head.dataset.type === "number" ? Number(first) - Number(second)
+          : first.localeCompare(second, undefined, {numeric: true, sensitivity: "base"});
+        return asc ? order : -order;
+      });
+      rows.forEach(row => body.appendChild(row));
+    });
+  });
+}
+</script><script>
+(function(){
+  const THEME_KEY = 'vm-auditor-theme';
+  const THEMES = ['auto', 'dark', 'light'];
+  const LABELS = {
+    auto: ['◐', 'Auto'],
+    dark: ['☾', 'Dark'],
+    light: ['☀', 'Light']
+  };
+  const root = document.documentElement;
+  function readStoredTheme() {
+    try { return localStorage.getItem(THEME_KEY); } catch (_) { return null; }
+  }
+  function storeTheme(value) {
+    try { localStorage.setItem(THEME_KEY, value); } catch (_) {}
+  }
+  let theme = readStoredTheme();
+  if (!THEMES.includes(theme)) theme = 'auto';
+  root.dataset.theme = theme;
+  document.body.classList.add('vm-audit-ui');
+
+  function slugify(text) {
+    return (text || 'section')
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'section';
+  }
+
+  // Group each top-level H2 and its content into a visual panel.
+  const headings = Array.from(document.querySelectorAll('body > h2'));
+  const panels = [];
+  headings.forEach((h2, idx) => {
+    if (h2.parentElement !== document.body) return;
+    const panel = document.createElement('section');
+    panel.className = 'vm-panel';
+    let base = slugify(h2.textContent);
+    let id = base;
+    let n = 2;
+    while (document.getElementById(id)) id = base + '-' + n++;
+    panel.id = id;
+    document.body.insertBefore(panel, h2);
+    let node = h2;
+    while (node) {
+      const next = node.nextSibling;
+      if (node !== h2 && node.nodeType === 1 && node.tagName === 'H2') break;
+      panel.appendChild(node);
+      node = next;
+    }
+    panels.push(panel);
+  });
+
+  // Build two-column detail-card areas without touching their content.
+  panels.forEach(panel => {
+    const directDetails = Array.from(panel.children).filter(el => el.tagName === 'DETAILS');
+    if (directDetails.length) {
+      const grid = document.createElement('div');
+      grid.className = 'vm-details-grid';
+      panel.insertBefore(grid, directDetails[0]);
+      directDetails.forEach(d => grid.appendChild(d));
+
+      const actions = document.createElement('div');
+      actions.className = 'vm-section-actions';
+      const expand = document.createElement('button');
+      expand.type = 'button';
+      expand.className = 'vm-mini-button';
+      expand.textContent = 'Expand all';
+      expand.addEventListener('click', () => directDetails.forEach(d => d.open = true));
+      const collapse = document.createElement('button');
+      collapse.type = 'button';
+      collapse.className = 'vm-mini-button';
+      collapse.textContent = 'Collapse all';
+      collapse.addEventListener('click', () => directDetails.forEach(d => d.open = false));
+      actions.append(expand, collapse);
+      const h2 = panel.querySelector(':scope > h2');
+      if (h2) h2.insertAdjacentElement('afterend', actions);
+
+      const badge = document.createElement('span');
+      badge.className = 'vm-count-badge';
+      badge.textContent = directDetails.length.toLocaleString();
+      h2 && h2.appendChild(badge);
+    }
+
+    // Collapse giant "complete" inventories by default and use a two-column grid when opened.
+    const title = (panel.querySelector(':scope > h2')?.textContent || '').toLowerCase();
+    const directLists = Array.from(panel.children).filter(el => el.tagName === 'UL');
+    directLists.forEach(ul => {
+      const count = ul.children.length;
+      if (/appear complete|complete cabinets|complete presets/.test(title) && count) {
+        ul.classList.add('vm-asset-grid');
+        const fold = document.createElement('details');
+        fold.className = 'vm-fold';
+        const summary = document.createElement('summary');
+        summary.textContent = 'Show complete inventory (' + count.toLocaleString() + ' items)';
+        panel.insertBefore(fold, ul);
+        fold.append(summary, ul);
+        const h2 = panel.querySelector(':scope > h2');
+        if (h2) {
+          const badge = document.createElement('span');
+          badge.className = 'vm-count-badge';
+          badge.textContent = count.toLocaleString();
+          h2.appendChild(badge);
+        }
+      } else if (count >= 16) {
+        ul.classList.add('vm-asset-grid');
+      }
+    });
+  });
+
+  // Turn the title into a compact hero with the theme control to the right.
+  const h1 = document.querySelector('body > h1');
+  if (h1) {
+    const hero = document.createElement('div');
+    hero.className = 'vm-hero';
+    const main = document.createElement('div');
+    main.className = 'vm-hero-main';
+    document.body.insertBefore(hero, h1);
+    hero.appendChild(main);
+    main.appendChild(h1);
+
+    // Keep the introductory scan summary with the title when it immediately follows.
+    const intro = hero.nextElementSibling;
+    if (intro && intro.tagName === 'P') main.appendChild(intro);
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'vm-toolbar';
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'vm-theme-toggle';
+    themeBtn.title = 'Switch report theme';
+    function renderTheme() {
+      root.dataset.theme = theme;
+      const [icon, label] = LABELS[theme];
+      themeBtn.innerHTML = '<span class="vm-theme-dot">' + icon + '</span>Theme: ' + label;
+    }
+    themeBtn.addEventListener('click', () => {
+      theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+      storeTheme(theme);
+      renderTheme();
+    });
+    renderTheme();
+    toolbar.appendChild(themeBtn);
+    hero.appendChild(toolbar);
+  }
+
+  // Quick section navigation. This is intentionally navigation, not hidden tabs,
+  // so browser find/search and copy/paste still work across the whole report.
+  if (panels.length) {
+    const nav = document.createElement('nav');
+    nav.className = 'vm-section-nav';
+    nav.setAttribute('aria-label', 'Report sections');
+    panels.forEach(panel => {
+      const h2 = panel.querySelector(':scope > h2');
+      if (!h2) return;
+      const a = document.createElement('a');
+      a.href = '#' + panel.id;
+      a.textContent = h2.childNodes[0]?.textContent?.trim() || h2.textContent.trim();
+      nav.appendChild(a);
+    });
+    const hero = document.querySelector('.vm-hero');
+    if (hero) hero.insertAdjacentElement('afterend', nav);
+    else document.body.insertBefore(nav, document.body.firstChild);
+  }
+})();
+</script></body></html>
